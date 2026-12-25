@@ -35,21 +35,21 @@ export interface PageMeta {
 
 export const homeMeta: PageMeta = {
 	path: '/',
-	title: 'SlimFlux | Private adaptive HLS video SDK',
+	title: 'SlimFlux | Open-source TypeScript SDK for private HLS video',
 	description:
-		'Transcode to adaptive HLS, authorize playback and play in the browser with modular TypeScript packages.'
+		'SlimFlux converts video to adaptive HLS, checks viewer access and plays video in the browser. Run the TypeScript SDK on your own infrastructure.'
 };
 
 export const docsHome: PageMeta = {
 	path: '/docs/',
-	title: 'SlimFlux documentation',
+	title: 'SlimFlux documentation | Private HLS setup and API guides',
 	description:
 		'Prepare private HLS, authorize viewers, and play video in the browser with the SlimFlux SDK.'
 };
 
 export const examplesHome: PageMeta = {
 	path: '/examples/',
-	title: 'SlimFlux examples',
+	title: 'SlimFlux examples | Private course video and React playback',
 	description:
 		'Follow a private course video through the SDK or mount a private HLS player in React.'
 };

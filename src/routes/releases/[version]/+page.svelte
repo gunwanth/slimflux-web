@@ -6,7 +6,7 @@
 </script>
 
 <PageHead path={'/releases/' + data.item.version + '/'} title={'SlimFlux v' + data.item.version + ' | Release notes'}
-	description={data.item.sections[0].summary} siteOrigin={data.siteOrigin} gtmId={data.gtmId} />
+	description={`SlimFlux v${data.item.version} release notes. ${data.item.sections[0].summary}`} siteOrigin={data.siteOrigin} gtmId={data.gtmId} />
 <main class="wrap technical-page" id="main">
 	<header class="technical-header" id="overview" data-chapter="Overview">
 		<p class="kicker"><a href="/releases/">Latest release</a> / Archive</p>

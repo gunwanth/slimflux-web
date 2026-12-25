@@ -13,7 +13,7 @@ export default defineConfig({
 				strict: true
 			}),
 			prerender: {
-				entries: ['*', '/robots.txt', '/sitemap.xml']
+				entries: ['*', '/robots.txt', '/sitemap.xml', '/llms.txt']
 			}
 		})
 	]

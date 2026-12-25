@@ -25,6 +25,14 @@ To enable analytics, set `GTM_ID` to the real container ID at build time. The fo
 
 Publish the contents of `dist/` on a static host with directory index support. Confirm the final origin, then verify indexing and performance on the deployed site.
 
+## Search and AI discovery
+
+Set `SITE_URL` to the public origin for production builds only. The build renders public page titles, descriptions, canonical URLs, SDK and page metadata, and the questions shown in the FAQ. The sitemap lists HTML routes. The optional `/llms.txt` directory links to guides, evaluations and tagged releases. It is a reading aid, not an indexing requirement.
+
+Without `SITE_URL`, previews keep their noindex directive, block crawler access via robots.txt and omit public URLs from the sitemap and directory. Protect private previews with host access controls. Robots directives do not authenticate visitors.
+
+Every build runs `npm run check:discovery` on the generated HTML. When running it separately, use the same `SITE_URL` setting used to build. After a public deployment, confirm the production host serves the generated robots.txt and sitemap.xml, permits search crawlers at the CDN, and returns the expected canonical origin. Submit the sitemap in Google Search Console and Bing Webmaster Tools if you manage those properties. Monitor crawl and indexing reports separately from AI referrals.
+
 ## Release-driven builds
 
 The website stays separate from the SDK workspace. The SDK repository guard permits only its three package manifests. Use Node 22.23.1 or later and install dependencies with `npm ci` in this website directory.

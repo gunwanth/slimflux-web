@@ -10,7 +10,8 @@
     "releases:test": "node --test scripts/releases.test.mjs",
     "build:release": "npm run releases:test && npm run releases:sync && npm run build",
     "dev": "vite dev --host 127.0.0.1 --port 5173",
-    "build": "vite build",
+    "build": "vite build && npm run check:discovery",
+    "check:discovery": "node scripts/check-discovery.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 8000",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },

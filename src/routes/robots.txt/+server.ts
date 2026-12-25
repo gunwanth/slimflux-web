@@ -6,8 +6,10 @@ export const trailingSlash = 'never';
 
 export const GET: RequestHandler = () => {
 	const { siteOrigin } = getSiteConfig();
+	// Search discovery only. Other crawlers retain the existing wildcard policy.
+	const agents = ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Googlebot', 'bingbot', '*'];
 	const body = siteOrigin
-		? `User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`
+		? agents.map(agent => `User-agent: ${agent}\nAllow: /`).join('\n\n') + `\n\nSitemap: ${siteOrigin}/sitemap.xml\n`
 		: 'User-agent: *\nDisallow: /\n';
 
 	return new Response(body, {

@@ -37,7 +37,7 @@
 		<div class="home-intro">
 			<a class="hero-badge mono" href="#release">SlimFlux v{release.version} <span aria-hidden="true">↓</span></a>
 			<h1 id="headline">Private video.<br /><span>Your infrastructure.</span></h1>
-			<p class="lede">An open-source TypeScript SDK to encode adaptive HLS, control who can watch, and play video in the browser.</p>
+			<p class="lede">SlimFlux is an open-source TypeScript SDK for adaptive HLS encoding, viewer authorization and browser playback.</p>
 			<div class="actions">
 				<a class="button primary" href="/docs/quickstart/" onclick={() => trackEvent('get_started')}>Run the demo <span aria-hidden="true">→</span></a>
 				<a class="button secondary" href={upstream}>GitHub <span aria-hidden="true">↗</span></a>
@@ -86,7 +86,7 @@
 			{/each}
 		</ol>
 		<StageExplorer />
-		<p class="ownership-note"><strong>Your application owns storage and access policy.</strong> SlimFlux provides the encoder, authorization gateway, and browser player. <a href="/roles/">See responsibilities by role →</a></p>
+		<p class="ownership-note"><strong>Your application owns storage and access policy.</strong> SlimFlux provides the encoder, authorization gateway, and browser player. <a href="/docs/api/">Explore the API and hooks</a> or <a href="/roles/">see responsibilities by role →</a></p>
 	</section>
 
 	<section class="wrap section home-workflow" id="benchmarks" data-chapter="Benchmarks" aria-labelledby="results-title">
