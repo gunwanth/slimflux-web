@@ -1,0 +1,23 @@
+[
+  {
+    "version": "0.1.0-alpha.2",
+    "channel": "prerelease",
+    "title": "SlimFlux 0.1.0-alpha.2",
+    "published": "2026-12-20T09:02:54Z",
+    "url": "https://github.com/gunwanth/SlimFlux/releases/tag/v0.1.0-alpha.2",
+    "sections": [
+      {
+        "id": "notes-1",
+        "title": "Release notes",
+        "html": "<p>Alpha.2 adds resumable upload recovery with optional SHA-512 verification, resource-aware encoding batches, session key rotation, revocation, and adaptive playback retries. All three npm packages ship ESM, CommonJS and TypeScript declarations. Pin @slimflux/video-server, @slimflux/video-auth and @slimflux/video-playback to 0.1.0-alpha.2 for this build. Install the matching peer for the Azure or BullMQ subpaths.</p>\n<p>The 100 GiB source limit is configurable. Physical recovery at that size and live cloud verification remain open. Low bandwidth can delay visible quality switches beyond two segments. See <a href=\"https://github.com/gunwanth/SlimFlux/blob/v0.1.0-alpha.2/docs/ALPHA-2.md\">the evaluation report</a> and <a href=\"https://github.com/gunwanth/SlimFlux/blob/v0.1.0-alpha.2/docs/STATE-FLOWS.md\">integration and recovery guide</a>.</p>\n",
+        "summary": "Alpha.2 adds resumable upload recovery with optional SHA-512 verification, resource-aware encoding batches, session key rotation, revocation, and adaptive playback…"
+      }
+    ],
+    "highlights": [
+      [
+        "Release notes",
+        "Alpha.2 adds resumable upload recovery with optional SHA-512 verification, resource-aware encoding batches, session key rotation, revocation, and adaptive playback…"
+      ]
+    ]
+  }
+]

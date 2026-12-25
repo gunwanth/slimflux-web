@@ -1,0 +1,36 @@
+{
+  "name": "slimflux-site",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "releases:sync": "node scripts/sync-releases.mjs",
+    "releases:test": "node --test scripts/releases.test.mjs",
+    "build:release": "npm run releases:test && npm run releases:sync && npm run build",
+    "dev": "vite dev --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 8000",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@slimflux/video-auth": "^0.1.0-alpha.2",
+    "@slimflux/video-playback": "^0.1.0-alpha.2",
+    "@slimflux/video-server": "^0.1.0-alpha.2",
+    "nnuikit": "^1.1.0"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.2",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.12",
+    "markdown-it": "^15.2.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

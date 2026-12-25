@@ -1,0 +1,47 @@
+# SlimFlux website
+
+This site introduces the [SlimFlux video SDK](https://github.com/gunwanth/SlimFlux). It is built with SvelteKit, Svelte 5, TypeScript, and `@sveltejs/adapter-static` and compiles to a pure static bundle with Node.js (no Python runtime required).
+
+## Local development and preview
+
+Install dependencies with `npm install`, then from the workspace root run:
+
+- `npm run dev` to start the local Vite dev server on [http://127.0.0.1:5173](http://127.0.0.1:5173)
+- `npm run check` to sync SvelteKit types and run `svelte-check`
+- `npm run build` to prerender the static site into `dist/`
+- `npm run preview` to build and preview the static output on [http://127.0.0.1:8000](http://127.0.0.1:8000)
+
+The static build includes the homepage, documentation and examples, interactive benchmarks, architecture, roles, reference links and versioned release notes. The quickstart uses the tagged SDK demo. Tutorials, API contracts and measurements stay pinned to the tested SDK version in `src/lib/technical.ts`. Review the guide snippets and fixtures before advancing that pin.
+
+Use Ctrl+K or Command+K to search. Click a disclosure or press Enter or Space to open it. Drag its chevron down to expand or up to close. The bottom mobile page outline opens upward. Reduced motion skips the animation. Checklist progress is local to the browser and guide version.
+
+## Build and deployment
+
+Run `npm run check` and `npm run build` with Node.js 22+. The prerendered output is written to `dist/`. Set `SITE_URL` to the final public origin before building for deployment. The build uses it for canonical and Open Graph URLs, `robots.txt`, and `sitemap.xml`. Preview builds without `SITE_URL` are marked `noindex`.
+
+The landing page puts SDK install commands next to the introduction. Guides, architecture, role responsibilities, release notes, and application examples describe how to integrate the SDK.
+
+To enable analytics, set `GTM_ID` to the real container ID at build time. The footer allows visitors to enable or disable analytics. The site loads GTM after opt-in and emits named interactions without code, asset IDs, or session data. Configure analytics tags to require analytics consent and verify them in the real container before launch.
+
+Publish the contents of `dist/` on a static host with directory index support. Confirm the final origin, then verify indexing and performance on the deployed site.
+
+## Release-driven builds
+
+The website stays separate from the SDK workspace. The SDK repository guard permits only its three package manifests. Use Node 22.23.1 or later and install dependencies with `npm ci` in this website directory.
+
+- Use `npm run build` for an offline build from the checked-in snapshot.
+- Use `npm run build:release` for production. This tests the parser, reads all public GitHub releases from gunwanth/SlimFlux, verifies the newest version on npm for all three packages, writes `src/lib/releases.json` and prerenders `dist/`. Publish only after success. A failed sync preserves the previous snapshot.
+- The latest publication date determines the featured version, including prereleases. Drafts and tags outside the vX.Y.Z or vX.Y.Z-suffix format are skipped. The archive reflects published GitHub releases, not bare Git tags.
+- The announcement lasts seven days from publication. Dismissal is stored per browser for the displayed version. Preview a release by running the build and serving the result with `npm run preview`.
+
+### One-time host connection
+
+1. Connect the website source to a static host at a domain root. Use `npm run build:release` as its build command and `dist` as its output. Set `SITE_URL` to the public origin. An optional read-only GitHub token in `GITHUB_TOKEN` raises the GitHub API rate limit.
+2. Create an HTTPS POST deploy hook on that host. Store its URL as the GitHub Actions secret `SLIMFLUX_SITE_DEPLOY_HOOK` in gunwanth/SlimFlux. Never put it in client code or a committed file.
+3. Include `.github/workflows/website.yml` on the SDK default branch. Use the manual Refresh SlimFlux website action to check the connection. The workflow skips deployment without the hook. A successful request means the host accepted the build. Verify the host build log and public site separately.
+
+### Publishing content
+
+Publish the matching server, auth and playback packages, then publish a GitHub release such as `v1.0.1-alpha.2`. A tag or npm publication alone does not announce a release. The workflow waits up to roughly 15 minutes for registry propagation. Rerun it manually if publication takes longer. If another workflow creates the release with GitHub's default token, explicitly dispatch the refresh workflow as well.
+
+Use Markdown headings for Features, API, Migration, Examples, Architecture, Performance or Security as applicable. Include fenced code samples and measured results with test conditions. Use absolute links. The site renders these sections, highlights migration and security notices, links relevant sections from docs, examples and architecture, and shows the first three summaries on the homepage. It does not invent benchmarks or rewrite existing tutorials. The original interactive playback chart is scoped to 0.1.0-alpha.2.
