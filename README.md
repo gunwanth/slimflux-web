@@ -1,5 +1,7 @@
 # SlimFlux website
 
+Public website and documentation are available at [slimflux.slimflux.workers.dev](https://slimflux.slimflux.workers.dev/).
+
 This site introduces the [SlimFlux video SDK](https://github.com/gunwanth/SlimFlux). It is built with SvelteKit, Svelte 5, TypeScript, and `@sveltejs/adapter-static` and compiles to a pure static bundle with Node.js (no Python runtime required).
 
 ## Local development and preview
@@ -18,6 +20,8 @@ Use Ctrl+K or Command+K to search. Click a disclosure or press Enter or Space to
 ## Build and deployment
 
 Run `npm run check` and `npm run build` with Node.js 22+. The prerendered output is written to `dist/`. Set `SITE_URL` to the final public origin before building for deployment. The build uses it for canonical and Open Graph URLs, `robots.txt`, and `sitemap.xml`. Preview builds without `SITE_URL` are marked `noindex`.
+
+The production Cloudflare Worker is `slimflux`. Its build command is `npm run build:release` and its deploy command is `npx wrangler deploy`. Set the build variable `SITE_URL=https://slimflux.slimflux.workers.dev`. The checked-in Wrangler configuration uploads the generated `dist/` assets without running a second framework build. Configure preview deployments separately from production.
 
 The landing page puts SDK install commands next to the introduction. Guides, architecture, role responsibilities, release notes, and application examples describe how to integrate the SDK.
 
@@ -47,6 +51,8 @@ The website stays separate from the SDK workspace. The SDK repository guard perm
 1. Connect the website source to a static host at a domain root. Use `npm run build:release` as its build command and `dist` as its output. Set `SITE_URL` to the public origin. An optional read-only GitHub token in `GITHUB_TOKEN` raises the GitHub API rate limit.
 2. Create an HTTPS POST deploy hook on that host. Store its URL as the GitHub Actions secret `SLIMFLUX_SITE_DEPLOY_HOOK` in gunwanth/SlimFlux. Never put it in client code or a committed file.
 3. Include `.github/workflows/website.yml` on the SDK default branch. Use the manual Refresh SlimFlux website action to check the connection. The workflow skips deployment without the hook. A successful request means the host accepted the build. Verify the host build log and public site separately.
+
+When replacing a Worker, update `SLIMFLUX_SITE_DEPLOY_HOOK` to the deploy hook for the new Worker. A successful request to an older hook does not establish that the new website was rebuilt.
 
 ### Publishing content
 
