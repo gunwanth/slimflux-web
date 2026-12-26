@@ -1,18 +1,19 @@
 import type { ContentBlock, DocEntry, DocSection } from './content.ts';
-import { evaluatedVersion } from './technical.ts';
+import { installCommands, previousRelease, release, releasePeers } from './technical.ts';
 
-const source = 'https://github.com/gunwanth/SlimFlux/blob/v' + evaluatedVersion + '/';
+const source = 'https://github.com/gunwanth/SlimFlux/blob/v' + release.version + '/';
+const current = installCommands(release.version);
 export const questions = [
 	['Does SlimFlux host my videos?', 'You run the encoder, store the media and serve authorized requests. SlimFlux supplies the SDK for those steps. The local demo uses temporary storage on your machine.'],
 	['Do I need Redis or a cloud account?', 'A direct encode and local playback work without either. Redis is needed for the optional BullMQ queue. A cloud adapter requires your own provider account.'],
-	['Does SlimFlux include an inference API?', 'The published alpha.2 SDK handles video processing, authorization and playback. Connect a separate inference service after encoding if you need model predictions. No hosted worker uptime is included.'],
+	['Does SlimFlux include an inference API?', `The published v${release.version} SDK handles video processing, authorization and playback. Connect a separate inference service after encoding if you need model predictions. No hosted worker uptime is included.`],
 	['What happens when access expires?', 'The browser calls your refresh function to renew the session. Your server checks eligibility again. If renewal fails, the player can report an error. Already buffered frames may still play.'],
 	['What is SlimFlux?', 'SlimFlux is an MIT-licensed TypeScript SDK for private video. Its three npm packages prepare adaptive HTTP Live Streaming (HLS) video, authorize viewers and play protected streams in a browser. You operate the infrastructure.'],
 	['Which SlimFlux packages do I install?', 'Install @slimflux/video-server and @slimflux/video-auth on the backend. Use @slimflux/video-playback with hls.js in your browser project. Keep the three SlimFlux packages on the same release.'],
 	['Which hooks can my application monitor?', 'Use onProgress for encoding, onAudit for session decisions, and onBuffer, onMetrics and onQuality for the browser. Your application decides which events to store.'],
 	['Does encrypted HLS provide DRM?', 'AES-128 protects encrypted segments and requires authorized key delivery. A licensed DRM system has a separate license and client enforcement model.'],
 	['Will every video use less storage?', 'Output size depends on the source, encoder and number of renditions. Measure the entire output against your input before projecting storage costs.'],
-	['Can I rely on the 100 GiB limit?', 'It is a configurable policy ceiling in alpha.2. Test full-size uploads, physical recovery and available staging space before accepting files at that size.']
+	['Can I rely on the 100 GiB limit?', 'It is a configurable policy ceiling. Test full-size uploads, physical recovery and available staging space before accepting files at that size.']
 ];
 const page = (slug: string, title: string, part: string, description: string, ...sections: DocSection[]): DocEntry =>
 	({ slug, path: '/docs/' + slug + '/', title, part, description, sections });
@@ -26,7 +27,7 @@ const terms = (...pairs: [string, string][]): ContentBlock => ({
 export const quickstart = page('quickstart', 'Run the local demo', 'Start',
 	'Generate a clip, encode encrypted HLS and play it through a local gateway. No cloud account or Redis required.',
 	section('run', 'Build and run', prose('Use Git, npm and Node.js 22+ on a supported host. Run these commands in an empty working directory. The optional packages include the media tools.'),
-		code('Terminal', `git clone --depth 1 --branch v${evaluatedVersion} https://github.com/gunwanth/SlimFlux.git
+		code('Terminal', `git clone --depth 1 --branch v${release.version} https://github.com/gunwanth/SlimFlux.git
 cd SlimFlux
 npm ci --ignore-scripts --include=optional
 npm run build
@@ -78,7 +79,7 @@ export function observePlayer(video, refresh, signal) {
 }`),
 			prose('Startup time becomes available after first play. Dropped frames depend on browser support. The rebuffer ratio measures stall time relative to active playback plus stalls. These events stay local unless your application forwards them.')),
 		section('inference', 'Inference and workers',
-			prose('Alpha.2 exposes video processing and playback callbacks. It has no built-in model inference endpoint, hosted standby worker or outbound webhook delivery service.'),
+			prose('SlimFlux exposes video processing and playback callbacks. It has no built-in model inference endpoint, hosted standby worker or outbound webhook delivery service.'),
 			prose('For a separate inference service, wait for processVideo to resolve, then enqueue the asset ID in your own job system. Let an authorized worker read the private source. Deduplicate by asset and model version, and record inference failures separately from playback.'),
 			prose(`The optional <code>video-server/queue</code> entry point handles transcodes. createVideoQueue provides enqueue, status, load and close. createVideoWorker runs your processor with a task, progress callback and optional abort signal. You operate Redis, worker capacity and monitoring. <a href="${source}docs/API.md">Full package map ↗</a>`))),
 	page('integrations', 'Integrations', 'Setup', 'Choose the runtime, storage adapter and queue dependencies that match your release.',
@@ -89,19 +90,22 @@ export function observePlayer(video, refresh, signal) {
 			['S3 and R2', 'Use s3(client, bucket) or r2(account, bucket, credentials). Route private reads through an authorized origin.']),
 			prose(`Check <a href="${source}packages/server/README.md">adapter peer requirements</a> and <a href="${source}docs/STORAGE.md">storage configuration</a> before deployment.`)),
 		section('queue', 'Queue compatibility', { type: 'compatibility' },
-			code('Published alpha.2 · optional queue peer', 'npm install "bullmq@^5.81.6"'),
+			code(`Published v${release.version} · optional queue peer`, `npm install "bullmq@${releasePeers.bullmq}"`),
 			prose(`Redis must be reachable by both the queue client and workers. Follow the <a href="${source}deploy/README.md">tagged worker guide</a> when using npm packages. Check <a href="https://github.com/gunwanth/SlimFlux/blob/main/packages/server/README.md">development dependencies</a> before building from main.`))),
 	page('troubleshooting', 'Troubleshooting', 'Support', 'Find the first failed step before changing player or encoder settings.',
 		section('encode', 'No playlist appears', prose('Run doctor() on the encoding host. Verify optional media tools, input permissions, staging space and write access. Check the final job result before looking for the master playlist.')),
 		section('session', 'Session or media denied', prose('If the session fails, verify login and entitlement. If only the manifest fails, inspect cookie delivery, the asset ID and the gateway layout. A 401 or 403 needs an access decision. For 429, respect the rate limit.')),
 		section('play', 'Playback stalls', prose('Check the first failing rendition, initialization file, fragment or key request. Compare onBuffer wait times and dropped frames. A quality change may appear later than the request because the browser still has buffered frames.')),
 		section('queue', 'Jobs stay queued', prose('Compare queue names and Redis connections on both sides. Inspect status(assetId), load(true) and worker logs. Check <a href="/docs/integrations/#queue">BullMQ compatibility</a> before restarting workers.'))),
-	page('migration', 'Upgrade to alpha.2', 'Upgrade', 'Move from alpha.1 to alpha.2 in a staging environment before changing your production workers.',
+	page('migration', `Upgrade to v${release.version}`, 'Upgrade',
+		previousRelease
+			? `Move from v${previousRelease.version} to v${release.version} in a staging environment before changing your production workers.`
+			: `Upgrade to v${release.version} in a staging environment before changing your production workers.`,
 		section('before', 'Before upgrading', prose('Record the installed SDK and peer versions. Keep a previous lockfile and a known playable asset. Drain active writes before changing resumable upload recovery.')),
-		section('upgrade', 'Update the packages', code('Backend', `npm install --include=optional @slimflux/video-server@${evaluatedVersion} @slimflux/video-auth@${evaluatedVersion}`),
-			code('Browser', `npm install @slimflux/video-playback@${evaluatedVersion} hls.js@^1.7.5`),
+		section('upgrade', 'Update the packages', code('Backend', current.server),
+			code('Browser', current.browser),
 			prose('Install provider peers for the Azure or queue subpaths you import. ESM and CommonJS share process admission and disk reservations. Check job concurrency if you use both.')),
-		section('verify', 'Check behavior', prose(`Handle structured code and retryable fields. Verify access after revocation and across a signing key rotation. Confirm cached initialization files still require authorization. Compare a new clip and the saved asset before rollout. See the <a href="${source}docs/ALPHA-2.md">release evaluation</a>.`))),
+		section('verify', 'Check behavior', prose(`Handle structured code and retryable fields. Verify access after revocation and across a signing key rotation. Confirm cached initialization files still require authorization. Compare a new clip and the saved asset before rollout. Review the <a href="/releases/">v${release.version} release notes</a>.`))),
 	page('checklist', 'Production checklist', 'Operate', 'Review your deployment with the people responsible for storage, authorization and playback. Progress is saved in this browser.', section('review', 'Readiness review', {type:'checklist'})),
 	page('faq', 'Frequently asked questions', 'Help', 'Answers about hosting, hooks, private video and performance.', section('answers', 'Common questions', {type:'faq'}))
 ];

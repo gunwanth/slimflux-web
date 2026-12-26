@@ -1,16 +1,17 @@
 <script lang="ts">
 	import CodeBlock from './CodeBlock.svelte';
 	import { encodeSnippet, playerSnippet, upstream } from '#lib/content.ts';
-	import { evaluatedVersion, installCommands } from '#lib/technical.ts';
+	import { evaluatedVersion, installCommands, release } from '#lib/technical.ts';
 
 	let { version }: { version: string } = $props();
 	const commands = $derived(installCommands(version));
+	const showFullGuide = $derived(version === release.version || version === evaluatedVersion);
 	import PlaybackResults from './PlaybackResults.svelte';
 </script>
 
 <section id="install" data-chapter="Installation">
 	<h2>Install v{version}</h2>
-	{#if version !== evaluatedVersion}
+	{#if !showFullGuide}
 		<p>Run the backend command in your server project and the browser command in your frontend project. Check the tagged guides for version-specific dependencies.</p>
 		<CodeBlock label="Backend · npm" code={commands.server} />
 		<CodeBlock label="Browser · npm" code={commands.browser} />
@@ -18,7 +19,7 @@
 	{:else}
 	<h3>1. Prepare the server</h3>
 	<p>Run this in your backend project with Node.js 22 or newer. Include optional dependencies for FFmpeg and FFprobe. If you use the Azure or queue adapters, install their provider peers too.</p>
-	<CodeBlock label="Backend · npm" code={`npm install --include=optional @slimflux/video-server@${version} @slimflux/video-auth@${version}`} />
+	<CodeBlock label="Backend · npm" code={commands.server} />
 	<h3>2. Encode a test clip</h3>
 	<p>Save this as <code>encode.mjs</code> outside your public directory. The doctor check runs before encoding. Keep the printed asset ID for the session route and inspect the output levels to see which resolutions were created.</p>
 	<CodeBlock label="encode.mjs" code={encodeSnippet} />
@@ -27,7 +28,7 @@
 	<p>Point the <a href="/docs/authorize-viewers/">authorization gateway</a> at <code>./private-media</code> using the direct layout. Implement the session route in that guide before mounting the player. Check that an enrolled viewer gets a manifest and that a viewer without access cannot fetch the segments.</p>
 	<h3>4. Mount the browser player</h3>
 	<p>Install these packages in the frontend project. The refresh callback asks your server for a new playback session using the student’s existing login.</p>
-	<CodeBlock label="Browser · npm" code={`npm install @slimflux/video-playback@${version} hls.js@^1.7.5`} />
+	<CodeBlock label="Browser · npm" code={commands.browser} />
 	<CodeBlock label="player.js" code={playerSnippet} />
 	<p>Pass the video element, saved asset ID and an abort signal to <code>startPlayer</code>. Follow the <a href="/docs/play-in-browser/">browser guide</a> to handle errors and clean up when the viewer leaves.</p>
 	{/if}

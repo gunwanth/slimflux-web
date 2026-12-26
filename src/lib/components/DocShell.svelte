@@ -5,7 +5,7 @@
 		type DocEntry,
 		type PageMeta
 	} from '#lib/content.ts';
-	import { evaluatedVersion, release, history } from '#lib/technical.ts';
+	import { release, releasePeers, history } from '#lib/technical.ts';
 	import Faq from './Faq.svelte';
 	import Readiness from './Readiness.svelte';
 	import { waterfall } from '#lib/waterfall.ts';
@@ -35,6 +35,11 @@
 				: docsHome
 	);
 
+	const relevantNotes = $derived(
+		release.sections.filter((s) =>
+			(isDocs ? /api|migration|breaking|documentation/i : /examples?|snippets?/i).test(s.title)
+		)
+	);
 </script>
 
 <main id="main" class="wrap docs-layout docs-index">
@@ -70,7 +75,7 @@
 			</p>
 			<h1>{entry ? entry.title : indexMeta.title}</h1>
 			<details class="doc-versions waterfall" {@attach waterfall}>
-				<summary>Guide version · v{evaluatedVersion}<span class="pull" aria-hidden="true"></span></summary>
+				<summary>Guide version · v{release.version}<span class="pull" aria-hidden="true"></span></summary>
 				<div class="drop-body">
 				{#each history as item (item.version)}
 					<a href={'https://github.com/gunwanth/SlimFlux/tree/v' + item.version + (isDocs ? '/docs' : '/examples')}>v{item.version} · {item.channel} · SDK source ↗</a>
@@ -81,9 +86,13 @@
 			{#if entry?.package}
 				<p class="doc-package mono">{entry.package}</p>
 			{/if}
-			{#each release.sections.filter(s => (isDocs ? /api|migration|breaking|documentation/i : /examples?|snippets?/i).test(s.title)) as note (note.id)}
-				<p><a href={'/releases/#' + note.id}>v{release.version} · {note.title} →</a></p>
-			{/each}
+			{#if relevantNotes.length > 0}
+				{#each relevantNotes as note (note.id)}
+					<p><a href={'/releases/#' + note.id}>v{release.version} · {note.title} →</a></p>
+				{/each}
+			{:else}
+				<p><a href="/releases/">v{release.version} · Release notes →</a></p>
+			{/if}
 		</header>
 
 		{#if isIndex}
@@ -128,10 +137,12 @@
 							<Faq />
 						{:else if block.type === 'compatibility'}
 							<table class="compatibility">
-								<thead><tr><th>SDK source</th><th>BullMQ</th><th>Redis client</th></tr></thead>
+								<thead><tr><th>SDK release</th><th>BullMQ</th><th>Redis client</th></tr></thead>
 								<tbody>
-									<tr><td>npm alpha.2</td><td>^5.81.6</td><td>Via BullMQ 5</td></tr>
-									<tr><td>Source 70157ba</td><td>^6.9.0</td><td>ioredis 5.11.1</td></tr>
+									<tr><td>npm v{release.version}</td><td>{releasePeers.bullmq}</td><td>Via BullMQ peer</td></tr>
+									{#if release.version !== '0.1.0-alpha.2'}
+										<tr><td>npm v0.1.0-alpha.2</td><td>^5.81.6</td><td>Via BullMQ 5</td></tr>
+									{/if}
 								</tbody>
 							</table>
 						{:else if block.type === 'prose'}

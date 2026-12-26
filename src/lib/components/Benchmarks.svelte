@@ -2,7 +2,9 @@
 	import BenchmarkSummary from './BenchmarkSummary.svelte';
 	import PlaybackResults from './PlaybackResults.svelte';
 	import CodeBlock from './CodeBlock.svelte';
-	import { upstreamSource } from '#lib/content.ts';
+	import { upstream } from '#lib/content.ts';
+	import { evaluatedVersion } from '#lib/technical.ts';
+	const benchmarkSource = `${upstream}/blob/v${evaluatedVersion}/`;
 	const comparisons = [
 		{ label: 'Output bytes', values: [3685466, 5165044], unit: '' },
 		{ label: 'Encode time', values: [14.772, 15.486], unit: ' s' },
@@ -35,9 +37,9 @@
 </section>
 <section id="repeat" data-chapter="Repeat tests">
 	<h2>Repeat the playback test</h2>
-	<p>Use the <a href="/docs/quickstart/">alpha.2 checkout</a> with local Chrome installed. Stop the demo first. The strict check fails if a visible downgrade takes more than two four-second segments.</p>
+	<p>Use the <a href="/docs/quickstart/">v{evaluatedVersion} checkout</a> with local Chrome installed. Stop the demo first. The strict check fails if a visible downgrade takes more than two four-second segments.</p>
 	<CodeBlock label="From the SDK root" code={'npm run packages\nnode tests/congestion.mjs --policy --matrix --require-two-segments'} />
-	<p><a href={upstreamSource + 'docs/ALPHA-2.md'}>Read the evaluation report ↗</a> · <a href="/docs/api/#browser">Measure your own player →</a></p>
+	<p><a href={benchmarkSource + 'docs/ALPHA-2.md'}>Read the evaluation report ↗</a> · <a href="/docs/api/#browser">Measure your own player →</a></p>
 </section>
 <style>
 	section { max-width: 850px; border-top: 1px solid var(--rule); padding-top: 32px; margin: 42px 0; }

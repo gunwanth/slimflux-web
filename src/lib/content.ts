@@ -1,7 +1,7 @@
-import { history, release, evaluatedVersion, installCommands } from './technical.ts';
+import { history, release, installCommands } from './technical.ts';
 import { quickstart, referenceGuides } from './handbook.ts';
 export const upstream = 'https://github.com/gunwanth/SlimFlux';
-export const upstreamSource = `${upstream}/blob/v${evaluatedVersion}/`;
+export const upstreamSource = `${upstream}/blob/v${release.version}/`;
 
 export interface NavLink {
 	href: string;
@@ -63,8 +63,8 @@ export interface InstallTarget {
 	command: string;
 }
 
-const { server: installServer, browser: installBrowser } = installCommands(evaluatedVersion);
 const current = installCommands(release.version);
+const { server: installServer, browser: installBrowser } = current;
 
 export const installTargets: InstallTarget[] = [
 	{

@@ -9,8 +9,7 @@ export function structuredData(origin: string, { path, title, description }: Pag
 	const archive = history.find(item => path === '/releases/' + item.version + '/');
 	const listing = ['/docs/', '/examples/', '/releases/', '/reference/'].includes(path);
 	const type = path === '/' ? 'WebPage' : isFaq ? 'FAQPage' : listing ? 'CollectionPage' : 'TechArticle';
-	const version = archive?.version ?? (path.startsWith('/docs/') || path.startsWith('/examples/') ||
-		path === '/benchmarks/' ? evaluatedVersion : release.version);
+	const version = archive?.version ?? (path === '/benchmarks/' ? evaluatedVersion : release.version);
 	const sdk = {
 		'@type': 'SoftwareSourceCode', '@id': home + '#sdk-' + version,
 		name: 'SlimFlux', programmingLanguage: 'TypeScript', version,

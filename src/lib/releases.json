@@ -15,10 +15,22 @@
     ],
     "highlights": [
       [
-        "Release notes",
-        "SlimFlux 0.1.0-alpha.3 is available through the npm…"
+        "Upload and processing",
+        "The background integration acknowledges a complete upload with its asset UUID. BullMQ reports FFmpeg processing…"
+      ],
+      [
+        "Playback",
+        "Private playback retries a bodyless origin 304 once. The hls.js player responds to congestion while preserving buffered…"
+      ],
+      [
+        "Queue and security",
+        "The optional queue integration now uses BullMQ 6.9.0 and cron-parser…"
       ]
-    ]
+    ],
+    "peers": {
+      "bullmq": "^6.9.0",
+      "hlsJs": "^1.7.5"
+    }
   },
   {
     "version": "0.1.0-alpha.2",

@@ -13,7 +13,7 @@ Install dependencies with `npm install`, then from the workspace root run:
 - `npm run build` to prerender the static site into `dist/`
 - `npm run preview` to build and preview the static output on [http://127.0.0.1:8000](http://127.0.0.1:8000)
 
-The static build includes the homepage, documentation and examples, interactive benchmarks, architecture, roles, reference links and versioned release notes. The quickstart uses the tagged SDK demo. Tutorials, API contracts and measurements stay pinned to the tested SDK version in `src/lib/technical.ts`. Review the guide snippets and fixtures before advancing that pin.
+The static build includes the homepage, documentation and examples, interactive benchmarks, architecture, roles, reference links and versioned release notes. Docs version badges, install commands, queue peer ranges, upgrade guides and GitHub doc links follow the latest published SDK release synced into `src/lib/releases.json`. Local benchmark measurements remain scoped to the tested `evaluatedVersion` in `src/lib/technical.ts`.
 
 Use Ctrl+K or Command+K to search. Click a disclosure or press Enter or Space to open it. Drag its chevron down to expand or up to close. The bottom mobile page outline opens upward. Reduced motion skips the animation. Checklist progress is local to the browser and guide version.
 

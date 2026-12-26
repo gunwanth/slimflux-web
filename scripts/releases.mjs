@@ -10,6 +10,15 @@ export function published(items) {
 		.sort((a,b) => Date.parse(b.published_at) - Date.parse(a.published_at));
 }
 
+function summarize(text) {
+	return text.trim().split(/\n/)[0]
+		.replace(/^[-*+] /, '')
+		.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+		.replace(/[*`]/g, '')
+		.replace(/^(.{1,195}[.!?])\s.*$/, '$1')
+		.replace(/^(.{1,195})\s.{5,}$/, '$1…');
+}
+
 export function formatRelease(item) {
 	const version = item.tag_name.slice(1);
 	const channel = item.prerelease || version.includes('-') ? 'prerelease' : 'stable';
@@ -31,17 +40,28 @@ export function formatRelease(item) {
 	if (!blocks.length) blocks.push({ title: 'Release notes', text: body });
 	const sections = blocks.map(({ title, text }, i) => ({
 		id: 'notes-' + (i + 1), title, html: md.render(text),
-		summary: text.trim().split(/\n/)[0].replace(/^[-*+] /,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*`]/g,'').replace(/^(.{1,195}[.!?])\s.*$/, '$1').replace(/^(.{1,195})\s.{5,}$/, '$1…')
+		summary: summarize(text)
 	}));
+	const bullets = sections.length === 1
+		? [...body.matchAll(/^[-*+]\s+\*\*([^*]+?)\*\*:?\s+(.+)$/gm)]
+			.slice(0, 3)
+			.map(([, label, text]) => [label.replace(/:$/, '').trim(), summarize(text)])
+		: [];
+	const highlights = bullets.length >= 2 ? bullets : sections.slice(0, 3).map(s => [s.title, s.summary]);
 	return { version, channel, title, published: item.published_at,
 		url: 'https://github.com/' + repo + '/releases/tag/' + item.tag_name,
-		sections, highlights: sections.slice(0,3).map(s => [s.title,s.summary]) };
+		sections, highlights };
 }
 
 export async function collect(request = fetch) {
 	const items = [];
+	const token = process.env.GITHUB_TOKEN?.trim();
+	const headers = {
+		Accept: 'application/vnd.github+json',
+		'User-Agent': 'slimflux-site',
+		...(token ? { Authorization: 'Bearer ' + token } : {})
+	};
 	for (let page = 1;; page++) {
-		const headers = process.env.GITHUB_TOKEN ? { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN } : {};
 		const result = await request('https://api.github.com/repos/' + repo + '/releases?per_page=100&page=' + page, { headers, signal: AbortSignal.timeout(30000) });
 		if (!result.ok) throw new Error('GitHub releases HTTP ' + result.status);
 		const batch = await result.json();
@@ -51,12 +71,20 @@ export async function collect(request = fetch) {
 	const releases = published(items).map(formatRelease);
 	if (!releases.length) throw new Error('No published SDK release found');
 	const latest = releases[0];
+	const peers = {};
 	await Promise.all(packages.map(async name => {
 		const pkg = '@slimflux/' + name;
 		const result = await request('https://registry.npmjs.org/@slimflux%2f' + name + '/' + latest.version, {signal: AbortSignal.timeout(30000)});
 		if (!result.ok) throw new Error(pkg + '@' + latest.version + ' unavailable, HTTP ' + result.status);
 		const meta = await result.json();
 		if (meta.name !== pkg || meta.version !== latest.version) throw new Error('Unexpected npm metadata for ' + pkg);
+		if (name === 'video-server' && typeof meta.peerDependencies?.bullmq === 'string') {
+			peers.bullmq = meta.peerDependencies.bullmq;
+		}
+		if (name === 'video-playback' && typeof meta.peerDependencies?.['hls.js'] === 'string') {
+			peers.hlsJs = meta.peerDependencies['hls.js'];
+		}
 	}));
+	if (Object.keys(peers).length) latest.peers = peers;
 	return releases;
 }

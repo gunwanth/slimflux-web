@@ -1,5 +1,5 @@
 import { documentation, examples, homeMeta, upstream } from '#lib/content.ts';
-import { evaluatedVersion, history } from '#lib/technical.ts';
+import { evaluatedVersion, history, release } from '#lib/technical.ts';
 import { getSiteConfig } from '#lib/server/siteConfig.ts';
 import type { RequestHandler } from './$types';
 
@@ -13,7 +13,7 @@ export const GET: RequestHandler = () => {
 		'',
 		'> ' + homeMeta.description,
 		'',
-		`The guides and local benchmark results cover v${evaluatedVersion}. Check the release archive for newer SDK versions.`,
+		`The guides cover v${release.version}. Local benchmark results were recorded on v${evaluatedVersion}.`,
 		'',
 		'## Documentation',
 		'',

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { evaluatedVersion } from '#lib/technical.ts';
+	import { release } from '#lib/technical.ts';
 	const checks = [
 		['Media tools', 'Run doctor() on each worker image and encode a representative clip.'],
 		['Storage', 'Keep media outside public serving. Verify staging capacity and cleanup after an interrupted upload.'],
@@ -11,7 +11,7 @@
 		['Monitoring', 'Record startup time, dropped frames, rebuffer ratio and failed jobs without recording credentials.'],
 		['Recovery', 'Test rollback with a previously published asset and document who handles playback incidents.']
 	];
-	const key = 'slimflux-readiness-' + evaluatedVersion;
+	const key = 'slimflux-readiness-' + release.version;
 	let selected = $state<string[]>([]);
 	let temporary = $state(false);
 	onMount(() => {

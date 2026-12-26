@@ -1,8 +1,24 @@
 import releases from './releases.json';
 
-export const history = releases;
+export interface ReleaseEntry {
+	version: string;
+	channel: string;
+	title: string;
+	published: string;
+	url: string;
+	sections: { id: string; title: string; html: string; summary: string }[];
+	highlights: string[][];
+	peers?: { bullmq?: string; hlsJs?: string };
+}
+
+export const history: ReleaseEntry[] = releases;
 export const release = history[0];
+export const previousRelease = history[1] ?? null;
 export const evaluatedVersion = '0.1.0-alpha.2';
+export const releasePeers = {
+	bullmq: release.peers?.bullmq ?? '^6.9.0',
+	hlsJs: release.peers?.hlsJs ?? '^1.7.5'
+};
 export const featured = release.version === evaluatedVersion ? [
 		['Encoding limits', 'ES modules and CommonJS now share job limits and disk reservations in the same server process.'],
 		['Media caching', 'Signed playback can cache initialization files alongside segments. Viewer checks still apply. Playlists and keys bypass the cache.'],
@@ -12,7 +28,7 @@ export const featured = release.version === evaluatedVersion ? [
 export function installCommands(version: string) {
 	return {
 		server: `npm install --include=optional @slimflux/video-server@${version} @slimflux/video-auth@${version}`,
-		browser: `npm install @slimflux/video-playback@${version} hls.js@^1.7.5`
+		browser: `npm install @slimflux/video-playback@${version} hls.js@${releasePeers.hlsJs}`
 	};
 }
 export const stages = [
