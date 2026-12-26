@@ -54,6 +54,10 @@ The website stays separate from the SDK workspace. The SDK repository guard perm
 
 When replacing a Worker, update `SLIMFLUX_SITE_DEPLOY_HOOK` to the deploy hook for the new Worker. A successful request to an older hook does not establish that the new website was rebuilt.
 
+The website repository also runs **Sync SDK releases** at minute 23 of each hour and on manual dispatch. It verifies all three npm packages, then commits only changed release content to trigger the connected Cloudflare Git build. This provides a backup to the SDK deploy hook. GitHub schedules can be delayed and may be disabled after inactivity, so monitor the workflow history.
+
+The public `/build-info.json` file records the Worker, public origin, SDK version, channel, build time and source commit. Use it to distinguish a fresh deployment from an accepted hook request.
+
 ### Publishing content
 
 Publish the matching server, auth and playback packages, then publish a GitHub release such as `v1.0.1-alpha.2`. A tag or npm publication alone does not announce a release. The workflow waits up to roughly 15 minutes for registry propagation. Rerun it manually if publication takes longer. If another workflow creates the release with GitHub's default token, explicitly dispatch the refresh workflow as well.
