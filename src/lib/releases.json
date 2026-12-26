@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.1.0-alpha.3",
+    "channel": "prerelease",
+    "title": "SlimFlux 0.1.0-alpha.3",
+    "published": "2026-12-26T18:45:00Z",
+    "url": "https://github.com/gunwanth/SlimFlux/releases/tag/v0.1.0-alpha.3",
+    "sections": [
+      {
+        "id": "notes-1",
+        "title": "Release notes",
+        "html": "<p>SlimFlux 0.1.0-alpha.3 is available through the npm <code>alpha</code> tag.</p>\n<ul>\n<li><strong>Upload and processing</strong>: The background integration acknowledges a complete upload with its asset UUID. BullMQ reports FFmpeg processing separately. Failed segment writes cancel sibling writes before cleanup.</li>\n<li><strong>Playback</strong>: Private playback retries a bodyless origin 304 once. The hls.js player responds to congestion while preserving buffered media. The default FFmpeg worker runs at low CPU priority with one codec thread.</li>\n<li><strong>Queue and security</strong>: The optional queue integration now uses BullMQ 6.9.0 and cron-parser 5.10.7. The release uses GitHub OIDC and npm provenance.</li>\n</ul>\n<pre><code class=\"language-sh\">npm install @slimflux/video-server@0.1.0-alpha.3\nnpm install @slimflux/video-auth@0.1.0-alpha.3\nnpm install @slimflux/video-playback@0.1.0-alpha.3\n</code></pre>\n<p>See the <a href=\"https://github.com/gunwanth/SlimFlux/blob/v0.1.0-alpha.3/docs/ALPHA-3.md\">Alpha.3 validation notes</a> and <a href=\"https://github.com/gunwanth/SlimFlux/blob/v0.1.0-alpha.3/deploy/README.md\">background upload integration</a>.</p>\n",
+        "summary": "SlimFlux 0.1.0-alpha.3 is available through the npm…"
+      }
+    ],
+    "highlights": [
+      [
+        "Release notes",
+        "SlimFlux 0.1.0-alpha.3 is available through the npm…"
+      ]
+    ]
+  },
+  {
     "version": "0.1.0-alpha.2",
     "channel": "prerelease",
     "title": "SlimFlux 0.1.0-alpha.2",
