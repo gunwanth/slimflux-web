@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+node scripts/security-guard.mjs
+node --test scripts/security-guard.test.mjs scripts/releases.test.mjs

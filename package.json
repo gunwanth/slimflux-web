@@ -6,14 +6,16 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
+    "security:check": "node scripts/security-guard.mjs",
+    "security:test": "node --test scripts/security-guard.test.mjs",
     "releases:sync": "node scripts/sync-releases.mjs",
     "releases:test": "node --test scripts/releases.test.mjs",
-    "build:release": "npm run releases:test && npm run releases:sync && npm run build",
-    "dev": "vite dev --host 127.0.0.1 --port 5173",
-    "build": "vite build && npm run check:discovery",
+    "build:release": "npm run security:check && npm run releases:test && npm run releases:sync && npm run build",
+    "dev": "npm run security:check && vite dev --host 127.0.0.1 --port 5173",
+    "build": "npm run security:check && vite build && npm run check:discovery",
     "check:discovery": "node scripts/check-discovery.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 8000",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+    "check": "npm run security:check && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
     "@slimflux/video-auth": "^0.1.0-alpha.2",

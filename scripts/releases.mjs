@@ -71,7 +71,8 @@ export async function collect(request = fetch) {
 	const releases = published(items).map(formatRelease);
 	if (!releases.length) throw new Error('No published SDK release found');
 	const latest = releases[0];
-	const peers = {};
+	let bullmq;
+	let hlsJs;
 	await Promise.all(packages.map(async name => {
 		const pkg = '@slimflux/' + name;
 		const result = await request('https://registry.npmjs.org/@slimflux%2f' + name + '/' + latest.version, {signal: AbortSignal.timeout(30000)});
@@ -79,12 +80,16 @@ export async function collect(request = fetch) {
 		const meta = await result.json();
 		if (meta.name !== pkg || meta.version !== latest.version) throw new Error('Unexpected npm metadata for ' + pkg);
 		if (name === 'video-server' && typeof meta.peerDependencies?.bullmq === 'string') {
-			peers.bullmq = meta.peerDependencies.bullmq;
+			bullmq = meta.peerDependencies.bullmq;
 		}
 		if (name === 'video-playback' && typeof meta.peerDependencies?.['hls.js'] === 'string') {
-			peers.hlsJs = meta.peerDependencies['hls.js'];
+			hlsJs = meta.peerDependencies['hls.js'];
 		}
 	}));
+	const peers = {
+		...(bullmq ? { bullmq } : {}),
+		...(hlsJs ? { hlsJs } : {})
+	};
 	if (Object.keys(peers).length) latest.peers = peers;
 	return releases;
 }
